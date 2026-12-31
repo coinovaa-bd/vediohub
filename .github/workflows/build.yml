@@ -17,19 +17,19 @@ jobs:
       - name: Unzip and build
         run: |
           mkdir -p app
-          unzip -o "VideoHub_App_Source_Code.zip" -d app || unzip -o *.zip -d app
-          find app -maxdepth 4 -type f | head -n 100
+          unzip -o "VideoHub_App_Source_Code.zip" -d app
           PUB=$(find app -name pubspec.yaml | head -n 1)
-          if [ -n "$PUB" ]; then
-            cd "$(dirname "$PUB")"
-            flutter pub get
-            flutter build apk --release
-          else
-            GRADLE=$(find app -name gradlew | head -n 1)
-            cd "$(dirname "$GRADLE")"
-            chmod +x gradlew
-            ./gradlew assembleRelease
+          cd "$(dirname "$PUB")"
+          if [ ! -d android ]; then
+            cp -r lib /tmp/lib_backup
+            cp pubspec.yaml /tmp/pubspec_backup.yaml
+            flutter create --platforms=android .
+            rm -rf lib
+            mv /tmp/lib_backup lib
+            cp /tmp/pubspec_backup.yaml pubspec.yaml
           fi
+          flutter pub get
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: VideoHub-APK
